@@ -16,7 +16,7 @@ A frameless, real-time **3D raycasting aim trainer implemented in Verilog RTL** 
 
 ## Key Verification Highlights
 
-- **Yosys 7-Series Synthesis (`synth_xilinx`, `tools/check_synth.py`)**: ~6.2K LUTs, ~2.0K FFs, 28 `DSP48E1`, 1 `RAMB36`, 1 `MMCM`, and **0 latches**.
+- **Yosys 7-Series Synthesis (`synth_xilinx`, `tools/check_synth.py`)**: 5,583 LUTs, 1,962 FFs, 28 `DSP48E1`, 3 `RAMB36E1` + 2 `RAMB18E1`, 1 `MMCM`, and **0 latches** (Yosys 0.71, `synth_xilinx -family xc7`; enforced in CI).
 - **Bit-Exact RTL vs. Python Golden Model (`tools/check_sim.py`, Yosys CXXRTL)**: **0 pixel mismatches** across every test view:
   - Straight view (`heading 0`): 64,000 pixels matched
   - 45° heading, pitch down (`+80 px`): **384,000 pixels (full frame)** matched

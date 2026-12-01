@@ -78,7 +78,7 @@ DIP7 = 피에조 음소거, DIP8 = UART 사격 기록 전송.
 
 ## 검증 결과 (이 PC에서 실행)
 
-- **Yosys 7-series 합성**(`synth_xilinx`): LUT 약 6.2천 개, FF 약 2천 개, DSP48E1 28개, RAMB36 1개, MMCM 1개. 래치는 0개.
+- **Yosys 7-series 합성**(`synth_xilinx`): LUT 5,583개, FF 1,962개, DSP48E1 28개, RAMB36E1 3개 + RAMB18E1 2개, MMCM 1개. 래치는 0개 (Yosys 0.71, `synth_xilinx -family xc7`, CI에서 매번 검사).
 - **RTL과 Python 기준 모델 픽셀 비교**(`tools/check_sim.py`, Yosys CXXRTL): 모두 불일치 0개.
   - 정면(heading 0): 6.4만 픽셀
   - 45°, 시점 아래(+80 px): 화면 전체 38.4만 픽셀
@@ -125,11 +125,14 @@ Vivado에서 합성·타이밍을 실제로 돌려 본 것은 아니다. 처음 
 
 ## Python 도구
 
+GitHub Actions(`.github/workflows/ci.yml`, `ubuntu-latest`)가 push마다 합성 검사(래치 0개)와 RTL-모델 비트 일치 검증 3종을 돌립니다.
+
 ```
 python -m pip install pillow yowasp-yosys ziglang pyserial matplotlib
 python tools/gen_roms.py              # ROM 다시 생성 (상수를 바꿨을 때)
 python tools/golden_model.py          # 기준 모델 화면 -> sim/golden_frame.png
 python tools/check_sim.py --rows 80   # RTL vs 기준 모델 픽셀 비교
+python tools/check_synth.py           # Yosys 합성, 래치가 하나라도 있으면 실패
 python tools/check_game.py            # 게임 한 판 자동 플레이 (수 분 소요)
 python tools/shot_log.py COM5         # 보드의 사격 기록 수신
 ```
