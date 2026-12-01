@@ -1,0 +1,8 @@
+﻿vivado/
+sim/build/
+__pycache__/
+*.bak
+*.exe
+*.bit
+*.log
+*.jou
