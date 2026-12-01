@@ -2,6 +2,8 @@
 
 # FPGA 3D Aim Trainer (Spartan-7 `xc7s75`)
 
+[![CI](https://github.com/Jungur1/fpga-3d-aim-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/Jungur1/fpga-3d-aim-trainer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 A frameless, real-time **3D raycasting aim trainer implemented in Verilog RTL** for a Spartan-7 (`xc7s75`) FPGA training board. Without any framebuffer, the hardware computes 800 wall columns via DDA raycasting and projects 3 circular targets per frame at **33.33 MHz, 60 fps**, driving a full suite of on-board peripherals (TFT LCD, Text LCD, 7-segment display, LEDs, RGB LED, piezo buzzer, stepper motor, and UART).
 
 - **Playable Browser Simulator (Bit-Exact)**: https://jungur1.github.io/jungur1-portfolio/demos/fpga-aim-trainer/
@@ -14,7 +16,7 @@ A frameless, real-time **3D raycasting aim trainer implemented in Verilog RTL** 
 
 ## Key Verification Highlights
 
-- **Yosys 7-Series Synthesis (`synth_xilinx`)**: ~6.2K LUTs, ~2.0K FFs, 28 `DSP48E1`, 1 `RAMB36`, 1 `MMCM`, and **0 latches**.
+- **Yosys 7-Series Synthesis (`synth_xilinx`, `tools/check_synth.py`)**: ~6.2K LUTs, ~2.0K FFs, 28 `DSP48E1`, 1 `RAMB36`, 1 `MMCM`, and **0 latches**.
 - **Bit-Exact RTL vs. Python Golden Model (`tools/check_sim.py`, Yosys CXXRTL)**: **0 pixel mismatches** across every test view:
   - Straight view (`heading 0`): 64,000 pixels matched
   - 45° heading, pitch down (`+80 px`): **384,000 pixels (full frame)** matched
@@ -103,11 +105,14 @@ DIP switch values are listed from lowest switch index first (e.g., `1 0` = DIP1 
 
 ## Python Verification & Tooling
 
+GitHub Actions (`.github/workflows/ci.yml`, `ubuntu-latest`) runs the synthesis gate (0 latches) and the three bit-exact RTL-vs-model views on every push.
+
 ```bash
 python -m pip install pillow yowasp-yosys ziglang pyserial matplotlib
 python tools/gen_roms.py              # Regenerate trig/atan ROMs after constant edits
 python tools/golden_model.py          # Render reference frame -> sim/golden_frame.png
 python tools/check_sim.py --rows 80   # Bit-exact RTL vs. Python golden model check
+python tools/check_synth.py           # Yosys synth_xilinx, fails on any inferred latch
 python tools/check_game.py            # Run 100M-cycle automated gameplay bot
 python tools/shot_log.py COM5         # Record UART shot packets to CSV + histogram
 ```

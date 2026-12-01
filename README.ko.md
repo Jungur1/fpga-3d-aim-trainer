@@ -2,6 +2,8 @@
 
 # FPGA 3D 에임 트레이너 (Spartan-7 xc7s75 실습 보드)
 
+[![CI](https://github.com/Jungur1/fpga-3d-aim-trainer/actions/workflows/ci.yml/badge.svg)](https://github.com/Jungur1/fpga-3d-aim-trainer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 레이캐스팅으로 3D 방(16×16칸)을 그리고, 거리에 따라 크기가 달라지는 원형 표적을 띄우는 조준 훈련 게임이다. 프레임버퍼가 없다. 매 프레임 화면 800열의 벽 높이와 표적 3개의 위치·크기만 계산해서 33.33 MHz, 60 fps로 화면을 그린다.
 
 - **브라우저 라이브 시뮬레이터 (비트 단위 일치)**: https://jungur1.github.io/jungur1-portfolio/demos/fpga-aim-trainer/

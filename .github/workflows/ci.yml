@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  synth:
+    name: Yosys synth_xilinx (0 latches)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/ci.yml
+      - run: python -m pip install yowasp-yosys
+      - name: Synthesize aim_top for 7-Series and assert 0 latches
+        run: python tools/check_synth.py
+      - name: Upload synthesis log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synth-log
+          path: |
+            sim/build/synth.log
+            sim/build/synth_stat.txt
+
+  bit-exact:
+    name: RTL vs golden model (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: heading 0, 80 rows
+            args: --heading 0 --hor 0 --rows 80
+          - name: 45 deg, pitch down, full frame
+            args: --heading 512 --hor 80 --rows 480
+          - name: 237 deg, pitch up, 120 rows
+            args: --heading 2696 --hor -150 --rows 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/ci.yml
+      - run: python -m pip install yowasp-yosys ziglang
+      - name: Yosys CXXRTL + zig c++, compare every pixel
+        run: python tools/check_sim.py ${{ matrix.args }}

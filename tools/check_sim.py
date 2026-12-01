@@ -14,6 +14,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 BUILD = os.path.join(ROOT, "sim", "build")
+EXE = ".exe" if os.name == "nt" else ""
 sys.path.insert(0, HERE)
 import golden_model as G  # noqa: E402
 
@@ -52,7 +53,7 @@ def build_and_run(top, tb_file, driver, chparams, ncyc, out_name):
               + f"hierarchy -top {top}; proc; flatten; opt -fast; write_cxxrtl -O3 {cc}")
     print(f"[{top}] yosys -> CXXRTL ...", flush=True)
     run([find_yosys(), "-q", "-p", script], ROOT)
-    exe = os.path.join(BUILD, top + ".exe")
+    exe = os.path.join(BUILD, top + EXE)
     print(f"[{top}] compiling with zig c++ ...", flush=True)
     run([sys.executable, "-m", "ziglang", "c++", "-O2", "-std=c++17", "-w",
          "-I", cxxrtl_include(), "-I", BUILD,

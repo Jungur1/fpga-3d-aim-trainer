@@ -22,7 +22,7 @@ def main():
     C.run([C.find_yosys(), "-q", "-p",
            f"read_verilog -DSIM {' '.join(rtl)}; hierarchy -top aim_top; proc; flatten; "
            f"opt -fast; write_cxxrtl -O3 {cc}"], C.ROOT)
-    exe = os.path.join(C.BUILD, "aim_top.exe")
+    exe = os.path.join(C.BUILD, "aim_top" + C.EXE)
     print("[aim_top] compiling with zig c++ ...", flush=True)
     C.run([sys.executable, "-m", "ziglang", "c++", "-O2", "-std=c++17", "-w",
            "-I", C.cxxrtl_include(), "-I", C.BUILD,
